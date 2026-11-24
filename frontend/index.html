@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Ejecutivo — Caja de Ahorro y Protección CNBV</title>
+    <style>
+        :root {
+            /* Paleta neutra base (UX) */
+            --bg-app: #f3f4f6;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f9fafb;
+            --border-light: #e5e7eb;
+            --border-strong: #d1d5db;
+
+            /* Tipografía y contraste */
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+
+            /* Color reservado solo para datos clave y alertas */
+            --accent-primary: #1f2937;
+            --data-slate: #334155;
+            --alert-danger-bg: #fef2f2;
+            --alert-danger-text: #b91c1c;
+            --alert-danger-border: #fecaca;
+            --alert-warn-bg: #fffbeb;
+            --alert-warn-text: #b45309;
+            --alert-warn-border: #fde68a;
+            --alert-ok-bg: #f0fdf4;
+            --alert-ok-text: #15803d;
+            --alert-ok-border: #bbf7d0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            line-height: 1.45;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Encabezado institucional neutro */
+        header {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+        }
+
+        .meta-pill {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            padding: 5px 10px;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .meta-pill strong {
+            color: var(--text-primary);
+        }
+
+        /* Etiquetas de sección */
+        .zone-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* =========================================================
+       ZONA SUPERIOR (NIVEL 1): TARJETAS DE KPIs MACRO
+       ========================================================= */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 14px;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .kpi-card.alert-border {
+            border-left: 4px solid var(--alert-warn-text);
+        }
+
+        .kpi-card.danger-border {
+            border-left: 4px solid var(--alert-danger-text);
+        }
+
+        .kpi-header {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .kpi-value {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .kpi-unit {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .kpi-footer {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--bg-app);
+            padding-top: 8px;
+        }
+
+        /* =========================================================
+       ZONA CENTRAL (NIVEL 2): TENDENCIAS TEMPORALES
+       ========================================================= */
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .panel-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .panel-header p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-inline {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            align-items: center;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .chart-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        /* =========================================================
+       ZONA INFERIOR (NIVEL 3 Y NIVEL 4): GRID 2 COLUMNAS
+       ========================================================= */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.65fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Nivel 3: Barras horizontales limpias por destino_credito */
+        .destino-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .destino-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .destino-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .destino-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .destino-stats {
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-app);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--data-slate);
+            border-radius: 4px;
+        }
+
+        .bar-fill.highlight-risk {
+            background: var(--alert-warn-text);
+        }
+
+        .destino-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Nivel 4: Tabla interactiva Esquema_Proteccion_Pago */
+        .table-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 6px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-strong);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        tr:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        /* Badges de estatus (único punto de color semántico) */
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-neutral {
+            background: var(--bg-app);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+        }
+
+        .badge-warn {
+            background: var(--alert-warn-bg);
+            color: var(--alert-warn-text);
+            border: 1px solid var(--alert-warn-border);
+        }
+
+        .badge-danger {
+            background: var(--alert-danger-bg);
+            color: var(--alert-danger-text);
+            border: 1px solid var(--alert-danger-border);
+        }
+
+        .badge-ok {
+            background: var(--alert-ok-bg);
+            color: var(--alert-ok-text);
+            border: 1px solid var(--alert-ok-border);
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .footnote {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- ENCABEZADO GENERAL -->
+        <header>
+            <div class="header-title">
+                <h1>Sistema de Apoyo a Decisiones — Solvencia y Protección al Ahorro</h1>
+                <p>Dirección General · Gerencia de Operaciones · Comité de Protección al Ahorro Cooperativo</p>
+            </div>
+            <div class="header-meta">
+                <span class="meta-pill">Autorización CNBV: <strong>Vigente (Nivel II)</strong></span>
+                <span class="meta-pill">Fondo de Protección: <strong>Inscrita</strong></span>
+                <span class="meta-pill">Tope Legal: <strong>25,000 UDIS ($208,500 MXN)</strong></span>
+            </div>
+        </header>
+
+        <!-- =========================================================
+         ZONA SUPERIOR (NIVEL 1): KPIs MACRO
+         ========================================================= -->
+        <section aria-label="Nivel 1: Indicadores Macro">
+            <div class="zone-label">Nivel 1 · Indicadores Macro de Solvencia, Captación y Cobertura</div>
+            <div class="kpi-grid">
+                <article class="kpi-card">
+                    <div class="kpi-header">Socios Activos (Certificado Vigente)</div>
+                    <div class="kpi-value">4,280 <span class="kpi-unit">socios</span></div>
+                    <div class="kpi-footer">
+                        <span>91.4% del padrón total</span>
+                        <span>Inactivos/Baja: 402</span>
+                    </div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-header">Saldo Total Captado (Ahorro)</div>
+                    <div class="kpi-value">$84.60M <span class="kpi-unit">MXN</span></div>
+                    <div class="kpi-footer">
+                        <span>6,915 cuentas activas</span>
+                        <span>+3.2% mensual</span>
+                    </div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-header">Liquidez Inmediata (Vista)</div>
+                    <div class="kpi-value">34.8% <span class="kpi-unit">del saldo</span></div>
+                    <div class="kpi-footer">
+                        <span>$29.44M MXN disponibles</span>
+                        <span>Plazo fijo: 65.2%</span>
+                    </div>
+                </article>
+
+                <article class="kpi-card alert-border">
+                    <div class="kpi-header">Cuentas &gt; Tope 25,000 UDIS</div>
+                    <div class="kpi-value">142 <span class="kpi-unit">cuentas</span></div>
+                    <div class="kpi-footer">
+                        <span>$11.85M MXN excedente</span>
+                        <span style="color: var(--alert-warn-text); font-weight: 600;">Sin cobertura</span>
+                    </div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-header">Cartera de Crédito Vigente</div>
+                    <div class="kpi-value">$68.15M <span class="kpi-unit">MXN</span></div>
+                    <div class="kpi-footer">
+                        <span>Tasa prom: 16.4% anual</span>
+                        <span>2,190 créditos</span>
+                    </div>
+                </article>
+
+                <article class="kpi-card danger-border">
+                    <div class="kpi-header">Índice de Morosidad (IMOR)</div>
+                    <div class="kpi-value">4.85% <span class="kpi-unit">cartera</span></div>
+                    <div class="kpi-footer">
+                        <span>$3.30M MXN vencidos</span>
+                        <span style="color: var(--alert-danger-text); font-weight: 600;">Umbral: 4.0%</span>
+                    </div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-header">Reclamaciones en Trámite</div>
+                    <div class="kpi-value">$2.45M <span class="kpi-unit">MXN</span></div>
+                    <div class="kpi-footer">
+                        <span>18 expedientes activos</span>
+                        <span>Pago prev. 50%: $1.22M</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- =========================================================
+         ZONA CENTRAL (NIVEL 2): TENDENCIAS TEMPORALES
+         ========================================================= -->
+        <section class="panel" aria-label="Nivel 2: Tendencias Temporales">
+            <div class="panel-header">
+                <div>
+                    <h2>Nivel 2 · Evolución de Captación, Aperturas y Vencimientos a Plazo Fijo (MXN / Cuentas)</h2>
+                    <p>Comparativo semestral de flujos de <code>saldo_actual</code>, nuevas cuentas
+                        (<code>fecha_apertura</code>) y compromisos próximos por <code>fecha_vencimiento</code>.</p>
+                </div>
+                <div class="legend-inline">
+                    <span><i class="legend-dot" style="background:#334155;"></i>Saldo Captado ($M MXN)</span>
+                    <span><i class="legend-dot" style="background:#9ca3af;"></i>Vencimientos Plazo Fijo ($M MXN)</span>
+                    <span><i class="legend-dot" style="background:#b45309;"></i>Pico de Liquidez Requerida</span>
+                </div>
+            </div>
+
+            <div class="chart-wrapper">
+                <!-- Gráfico SVG limpio sin cuadrículas saturadas ni 3D -->
+                <svg viewBox="0 0 960 230" width="100%" height="230" role="img"
+                    aria-label="Gráfica de evolución mensual de saldos y vencimientos en millones de pesos">
+                    <!-- Línea base horizontal única -->
+                    <line x1="60" y1="185" x2="930" y2="185" stroke="#d1d5db" stroke-width="1" />
+                    <line x1="60" y1="110" x2="930" y2="110" stroke="#f3f4f6" stroke-width="1" />
+                    <line x1="60" y1="35" x2="930" y2="35" stroke="#f3f4f6" stroke-width="1" />
+
+                    <!-- Etiquetas eje Y (Unidades claras en $M MXN) -->
+                    <text x="50" y="188" font-size="11" fill="#6b7280" text-anchor="end">$0M</text>
+                    <text x="50" y="113" font-size="11" fill="#6b7280" text-anchor="end">$45M</text>
+                    <text x="50" y="38" font-size="11" fill="#6b7280" text-anchor="end">$90M</text>
+
+                    <!-- Barras de Vencimientos a Plazo Fijo (Gris neutro, alerta en Nov por concentración) -->
+                    <rect x="115" y="152" width="28" height="33" fill="#9ca3af" rx="2" />
+                    <rect x="255" y="146" width="28" height="39" fill="#9ca3af" rx="2" />
+                    <rect x="395" y="140" width="28" height="45" fill="#9ca3af" rx="2" />
+                    <rect x="535" y="148" width="28" height="37" fill="#9ca3af" rx="2" />
+                    <rect x="675" y="132" width="28" height="53" fill="#9ca3af" rx="2" />
+                    <!-- Pico de vencimientos destacado -->
+                    <rect x="815" y="114" width="28" height="71" fill="#b45309" rx="2" />
+
+                    <!-- Línea de Saldo Total Captado ($M MXN) -->
+                    <polyline fill="none" stroke="#334155" stroke-width="2.5"
+                        points="129,72 269,66 409,61 549,55 689,48 829,44" />
+
+                    <!-- Puntos y etiquetas de valor -->
+                    <circle cx="129" cy="72" r="4" fill="#334155" />
+                    <text x="129" y="62" font-size="11" font-weight="600" fill="#111827"
+                        text-anchor="middle">$74.2M</text>
+
+                    <circle cx="269" cy="66" r="4" fill="#334155" />
+                    <text x="269" y="56" font-size="11" font-weight="600" fill="#111827"
+                        text-anchor="middle">$76.8M</text>
+
+                    <circle cx="409" cy="61" r="4" fill="#334155" />
+                    <text x="409" y="51" font-size="11" font-weight="600" fill="#111827"
+                        text-anchor="middle">$78.5M</text>
+
+                    <circle cx="549" cy="55" r="4" fill="#334155" />
+                    <text x="549" y="45" font-size="11" font-weight="600" fill="#111827"
+                        text-anchor="middle">$80.9M</text>
+
+                    <circle cx="689" cy="48" r="4" fill="#334155" />
+                    <text x="689" y="38" font-size="11" font-weight="600" fill="#111827"
+                        text-anchor="middle">$82.0M</text>
+
+                    <circle cx="829" cy="44" r="4" fill="#334155" />
+                    <text x="829" y="34" font-size="11" font-weight="600" fill="#111827"
+                        text-anchor="middle">$84.6M</text>
+
+                    <!-- Etiqueta alerta en barra de vencimiento -->
+                    <text x="829" y="106" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">Vence:
+                        $18.4M</text>
+
+                    <!-- Eje X: Meses y aperturas -->
+                    <text x="129" y="205" font-size="11" fill="#4b5563" text-anchor="middle">Jun 2026 (+94 ctas)</text>
+                    <text x="269" y="205" font-size="11" fill="#4b5563" text-anchor="middle">Jul 2026 (+110 ctas)</text>
+                    <text x="409" y="205" font-size="11" fill="#4b5563" text-anchor="middle">Ago 2026 (+105 ctas)</text>
+                    <text x="549" y="205" font-size="11" fill="#4b5563" text-anchor="middle">Sep 2026 (+128 ctas)</text>
+                    <text x="689" y="205" font-size="11" fill="#4b5563" text-anchor="middle">Oct 2026 (+141 ctas)</text>
+                    <text x="829" y="205" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">Nov 2026
+                        (+156 ctas)</text>
+                </svg>
+            </div>
+        </section>
+
+        <!-- =========================================================
+         ZONA INFERIOR (NIVEL 3 Y NIVEL 4)
+         ========================================================= -->
+        <div class="bottom-grid">
+            <!-- NIVEL 3: DESGLOSE POR DESTINO_CREDITO -->
+            <section class="panel" aria-label="Nivel 3: Desglose por Destino de Crédito">
+                <div class="panel-header">
+                    <div>
+                        <h2>Nivel 3 · Cartera por <code>destino_credito</code></h2>
+                        <p>Distribución de <code>saldo_insoluto</code> ($ MXN) y participación (%).</p>
+                    </div>
+                </div>
+
+                <div class="destino-list">
+                    <div class="destino-item">
+                        <div class="destino-top">
+                            <span class="destino-name">Personal / Consumo</span>
+                            <span class="destino-stats">$28.62M MXN (42.0%)</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill highlight-risk" style="width: 42%;"></div>
+                        </div>
+                        <div class="destino-sub">
+                            <span>1,120 créditos · Plazo prom: 18 meses</span>
+                            <span style="color: var(--alert-warn-text); font-weight: 600;">Mora: 6.1%</span>
+                        </div>
+                    </div>
+
+                    <div class="destino-item">
+                        <div class="destino-top">
+                            <span class="destino-name">Vivienda</span>
+                            <span class="destino-stats">$19.08M MXN (28.0%)</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 28%;"></div>
+                        </div>
+                        <div class="destino-sub">
+                            <span>310 créditos · Plazo prom: 60 meses</span>
+                            <span>Mora: 2.9%</span>
+                        </div>
+                    </div>
+
+                    <div class="destino-item">
+                        <div class="destino-top">
+                            <span class="destino-name">Comercialización</span>
+                            <span class="destino-stats">$12.27M MXN (18.0%)</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 18%;"></div>
+                        </div>
+                        <div class="destino-sub">
+                            <span>440 créditos · Plazo prom: 24 meses</span>
+                            <span>Mora: 4.5%</span>
+                        </div>
+                    </div>
+
+                    <div class="destino-item">
+                        <div class="destino-top">
+                            <span class="destino-name">Producción</span>
+                            <span class="destino-stats">$8.18M MXN (12.0%)</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 12%;"></div>
+                        </div>
+                        <div class="destino-sub">
+                            <span>320 créditos · Plazo prom: 36 meses</span>
+                            <span>Mora: 3.8%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NIVEL 4: TABLA INTERACTIVA ESQUEMA_PROTECCION_PAGO -->
+            <section class="panel" aria-label="Nivel 4: Esquema de Protección al Pago">
+                <div class="panel-header">
+                    <div>
+                        <h2>Nivel 4 · Trámites de <code>Esquema_Proteccion_Pago</code></h2>
+                        <p>Control de cobertura (máx. 25,000 UDIS), pago preventivo (50%) y plazo legal (180 días).</p>
+                    </div>
+                    <div class="table-controls">
+                        <select id="filtroEstatus" class="filter-select" aria-label="Filtrar por estatus de trámite">
+                            <option value="TODOS">Todos los estatus (6)</option>
+                            <option value="Solicitud Presentada">Solicitud Presentada</option>
+                            <option value="En Evaluacion de Comite">En Evaluación de Comité</option>
+                            <option value="Pago Preventivo Efectuado">Pago Preventivo Efectuado</option>
+                            <option value="Liquidacion Total Finiquitada">Liquidación Total Finiquitada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="tablaProteccion">
+                        <thead>
+                            <tr>
+                                <th>Folio / Socio</th>
+                                <th class="text-right">Reclamado ($ MXN)</th>
+                                <th class="text-right">Cubierto (UDIS)</th>
+                                <th class="text-right">Pago Prev. 50% ($)</th>
+                                <th>Plazo Legal (180d)</th>
+                                <th>Estatus del Trámite</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-estatus="En Evaluacion de Comite">
+                                <td><strong>TR-041</strong> · M. López</td>
+                                <td class="text-right">$245,000.00</td>
+                                <td class="text-right">25,000 <small>(Tope)</small></td>
+                                <td class="text-right">$104,250.00</td>
+                                <td><span class="badge badge-danger">164 / 180 días</span></td>
+                                <td><span class="badge badge-warn">En Evaluacion de Comite</span></td>
+                            </tr>
+                            <tr data-estatus="Pago Preventivo Efectuado">
+                                <td><strong>TR-039</strong> · R. Méndez</td>
+                                <td class="text-right">$150,000.00</td>
+                                <td class="text-right">17,985 UDIS</td>
+                                <td class="text-right">$75,000.00</td>
+                                <td><span class="badge badge-neutral">112 / 180 días</span></td>
+                                <td><span class="badge badge-neutral">Pago Preventivo Efectuado</span></td>
+                            </tr>
+                            <tr data-estatus="Solicitud Presentada">
+                                <td><strong>TR-044</strong> · A. Ortiz</td>
+                                <td class="text-right">$82,400.00</td>
+                                <td class="text-right">9,880 UDIS</td>
+                                <td class="text-right">$41,200.00</td>
+                                <td><span class="badge badge-neutral">28 / 180 días</span></td>
+                                <td><span class="badge badge-neutral">Solicitud Presentada</span></td>
+                            </tr>
+                            <tr data-estatus="En Evaluacion de Comite">
+                                <td><strong>TR-042</strong> · C. Juárez</td>
+                                <td class="text-right">$198,000.00</td>
+                                <td class="text-right">23,741 UDIS</td>
+                                <td class="text-right">$99,000.00</td>
+                                <td><span class="badge badge-warn">148 / 180 días</span></td>
+                                <td><span class="badge badge-warn">En Evaluacion de Comite</span></td>
+                            </tr>
+                            <tr data-estatus="Liquidacion Total Finiquitada">
+                                <td><strong>TR-031</strong> · E. Cruz</td>
+                                <td class="text-right">$120,000.00</td>
+                                <td class="text-right">14,388 UDIS</td>
+                                <td class="text-right">$60,000.00</td>
+                                <td><span class="badge badge-ok">Cerrado (95d)</span></td>
+                                <td><span class="badge badge-ok">Liquidacion Total Finiquitada</span></td>
+                            </tr>
+                            <tr data-estatus="Solicitud Presentada">
+                                <td><strong>TR-045</strong> · L. Ramírez</td>
+                                <td class="text-right">$310,000.00</td>
+                                <td class="text-right">25,000 <small>(Tope)</small></td>
+                                <td class="text-right">$104,250.00</td>
+                                <td><span class="badge badge-neutral">14 / 180 días</span></td>
+                                <td><span class="badge badge-neutral">Solicitud Presentada</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="footnote">
+                    * Nota operativa: El pago preventivo (50%) y la liquidación total se calculan sobre el monto
+                    cubierto hasta el límite legal de 25,000 UDIS.
+                </p>
+            </section>
+        </div>
+    </div>
+
+    <!-- Interactividad mínima para filtrar el Nivel 4 sin dependencias -->
+    <script>
+        const selector = document.getElementById("filtroEstatus");
+        const filas = document.querySelectorAll("#tablaProteccion tbody tr");
+
+        selector.addEventListener("change", () => {
+            const valor = selector.value;
+            filas.forEach((fila) => {
+                const estatus = fila.getAttribute("data-estatus");
+                fila.style.display = valor === "TODOS" || estatus === valor ? "" : "none";
+            });
+        });
+    </script>
+</body>
+
+</html>
