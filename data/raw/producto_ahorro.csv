@@ -1,0 +1,8 @@
+id_producto,nombre_producto,tipo_ahorro,disponibilidad_inmediata,plazo_minimo_dias,tasa_interes_anual
+PA01,Ahorro a la Vista,Ahorro regular o a la vista,True,0,1.5
+PA02,Inversión Plazo 90,Ahorro a plazo fijo,False,90,6.5
+PA03,Inversión Plazo 180,Ahorro a plazo fijo,False,180,7.25
+PA04,Inversión Plazo 360,Ahorro a plazo fijo,False,360,8.0
+PA05,Ahorro Infantil Pequeño Socio,Ahorro infantil o juvenil,True,0,3.0
+PA06,Ahorro Navideño,Ahorro navideño o escolar,False,180,4.5
+PA07,Ahorro Escolar,Ahorro navideño o escolar,False,180,4.5

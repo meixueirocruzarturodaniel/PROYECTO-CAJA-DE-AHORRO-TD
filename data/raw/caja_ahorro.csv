@@ -1,0 +1,6 @@
+id_caja,razon_social,nombre_comercial,autorizada_cnbv,nivel_operacion,inscrita_fondo_proteccion,cobertura_maxima_udis
+CJ001,"Caja Popular Oaxaqueña, S.C. de A.P. de R.L. de C.V.",Caja Popular Oaxaqueña,True,II,True,25000
+CJ002,"Caja Solidaria Mixteca, S.C. de A.P. de R.L. de C.V.",Solidaria Mixteca,True,I,True,25000
+CJ003,"Caja Comunitaria Valles Centrales, S.C. de A.P. de R.L. de C.V.",Valles Centrales,True,Básica,False,25000
+CJ004,"Caja de Ahorro del Istmo, S.C. de A.P. de R.L. de C.V.",Ahorro del Istmo,True,I,True,25000
+CJ005,"Cooperativa Costa Chica, S.C. de A.P. de R.L. de C.V.",Costa Chica,False,Básica,False,25000

@@ -1,0 +1,70 @@
+﻿entidad,id_registro,campo,valor_original,regla,accion
+Caja_Ahorro,CJ005,autorizada_cnbv,0,Caja sin autorización CNBV vigente (riesgo regulatorio),ADVERTENCIA
+Cliente,CL02175,id_cliente,CL02175,Llave primaria duplicada (id_cliente),RECHAZADO
+Cliente,CL01435,estatus_socio,ACTIVO,Normalización de formato / catálogo,CORREGIDO
+Cliente,CL02633,estatus_socio,activo,Normalización de formato / catálogo,CORREGIDO
+Cliente,CL02732,estatus_socio,ACTIVO,Normalización de formato / catálogo,CORREGIDO
+Cliente,CL04048,estatus_socio,inactivo,Normalización de formato / catálogo,CORREGIDO
+Cliente,CL02518,certificado_aportacion,"$1,500.00","Formato moneda '$1,000.00' convertido a número",CORREGIDO
+Cliente,CL02671,certificado_aportacion,"$2,000.00","Formato moneda '$1,000.00' convertido a número",CORREGIDO
+Cliente,CL03049,certificado_aportacion,"$5,000.00","Formato moneda '$1,000.00' convertido a número",CORREGIDO
+Cliente,CL03154,certificado_aportacion,"$2,000.00","Formato moneda '$1,000.00' convertido a número",CORREGIDO
+Cliente,CL03675,certificado_aportacion,"$1,000.00","Formato moneda '$1,000.00' convertido a número",CORREGIDO
+Cliente,CL00984,certificado_aportacion,0.0,certificado_aportacion debe ser > 0.00,RECHAZADO
+Cliente,CL01437,certificado_aportacion,-500.0,certificado_aportacion debe ser > 0.00,RECHAZADO
+Cliente,CL02003,certificado_aportacion,0.0,certificado_aportacion debe ser > 0.00,RECHAZADO
+Cliente,CL01229,estatus_socio,nan,"estatus_socio fuera de catálogo (Activo, Inactivo, Suspendido, Baja)",RECHAZADO
+Cliente,CL01463,estatus_socio,nan,"estatus_socio fuera de catálogo (Activo, Inactivo, Suspendido, Baja)",RECHAZADO
+Cuenta_Ahorro,CA003000,id_cliente,CL02003,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA002155,id_cliente,CL01463,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA001441,id_cliente,CL00984,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA004673,id_cliente,CL97022,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA002154,id_cliente,CL01463,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA002121,id_cliente,CL01437,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA003768,id_cliente,CL94009,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA002122,id_cliente,CL01437,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA003001,id_cliente,CL02003,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA001801,id_cliente,CL01229,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Cuenta_Ahorro,CA003459,saldo_actual,$721.19,Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA002603,saldo_actual,"$9,377.52",Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA002858,saldo_actual,"$16,578.95",Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA005938,saldo_actual,"$4,398.32",Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA002150,saldo_actual,"$20,647.64",Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA000139,saldo_actual,"$3,763.00",Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA005504,saldo_actual,"$1,734.75",Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA004027,saldo_actual,"$5,343.59",Formato moneda convertido a número,CORREGIDO
+Cuenta_Ahorro,CA003459,fecha_apertura,21/05/2026,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA002603,fecha_apertura,01/08/2019,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA002858,fecha_apertura,02/06/2026,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA005938,fecha_apertura,15/02/2026,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA002150,fecha_apertura,01/06/2026,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA000139,fecha_apertura,02/01/2026,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA005504,fecha_apertura,23/12/2025,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA004027,fecha_apertura,08/04/2025,Fecha DD/MM/AAAA convertida a ISO AAAA-MM-DD,CORREGIDO
+Cuenta_Ahorro,CA003021,saldo_actual,-7164.73,saldo_actual debe ser >= 0.00,RECHAZADO
+Cuenta_Ahorro,CA006171,saldo_actual,-2529.37,saldo_actual debe ser >= 0.00,RECHAZADO
+Cuenta_Ahorro,CA000793,fecha_vencimiento,NaT,fecha_vencimiento obligatoria cuando disponibilidad_inmediata = False,RECHAZADO
+Cuenta_Ahorro,CA005470,fecha_vencimiento,NaT,fecha_vencimiento obligatoria cuando disponibilidad_inmediata = False,RECHAZADO
+Cuenta_Ahorro,CA004449,fecha_vencimiento,2026-01-22 00:00:00,fecha_vencimiento debe ser > fecha_apertura,RECHAZADO
+Cuenta_Ahorro,CA003403,fecha_vencimiento,2026-03-07 00:00:00,fecha_vencimiento debe ser > fecha_apertura,RECHAZADO
+Cuenta_Ahorro,CA006089,fecha_vencimiento,2024-12-10 00:00:00,fecha_vencimiento debe ser > fecha_apertura,RECHAZADO
+Credito_Prestamo,CR000609,id_cliente,CL01463,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Credito_Prestamo,CR000021,destino_credito,COMERCIALIZACIÓN,Normalización de formato / catálogo,CORREGIDO
+Credito_Prestamo,CR000129,destino_credito,COMERCIALIZACIÓN,Normalización de formato / catálogo,CORREGIDO
+Credito_Prestamo,CR000822,destino_credito,COMERCIALIZACIÓN,Normalización de formato / catálogo,CORREGIDO
+Credito_Prestamo,CR000842,destino_credito,Producción,Normalización de formato / catálogo,CORREGIDO
+Credito_Prestamo,CR001032,destino_credito,COMERCIALIZACIÓN,Normalización de formato / catálogo,CORREGIDO
+Credito_Prestamo,CR001178,destino_credito,COMERCIALIZACIÓN,Normalización de formato / catálogo,CORREGIDO
+Credito_Prestamo,CR001041,destino_credito,nan,"destino_credito fuera de catálogo (Personal / Consumo, Vivienda, Produccion, Comercializacion)",RECHAZADO
+Credito_Prestamo,CR001364,destino_credito,nan,"destino_credito fuera de catálogo (Personal / Consumo, Vivienda, Produccion, Comercializacion)",RECHAZADO
+Credito_Prestamo,CR000464,saldo_insoluto,71990.0,Debe cumplirse 0 <= saldo_insoluto <= monto_prestamo,RECHAZADO
+Credito_Prestamo,CR000695,saldo_insoluto,53820.0,Debe cumplirse 0 <= saldo_insoluto <= monto_prestamo,RECHAZADO
+Credito_Prestamo,CR001456,saldo_insoluto,172845.0,Debe cumplirse 0 <= saldo_insoluto <= monto_prestamo,RECHAZADO
+Credito_Prestamo,CR001513,saldo_insoluto,-1500.0,Debe cumplirse 0 <= saldo_insoluto <= monto_prestamo,RECHAZADO
+Esquema_Proteccion_Pago,TR0030,id_cliente,CL01463,FK huérfana: cliente inexistente o rechazado,RECHAZADO
+Esquema_Proteccion_Pago,TR0048,estatus_tramite,En Evaluación de Comité,Normalización de formato / catálogo,CORREGIDO
+Esquema_Proteccion_Pago,TR0071,estatus_tramite,En Evaluación de Comité,Normalización de formato / catálogo,CORREGIDO
+Esquema_Proteccion_Pago,TR0081,estatus_tramite,En Evaluación de Comité,Normalización de formato / catálogo,CORREGIDO
+Esquema_Proteccion_Pago,TR0019,estatus_tramite,nan,estatus_tramite fuera de catálogo (4 etapas oficiales),RECHAZADO
+Esquema_Proteccion_Pago,TR0037,estatus_tramite,nan,estatus_tramite fuera de catálogo (4 etapas oficiales),RECHAZADO
+Esquema_Proteccion_Pago,TR0090,monto_reclamado_pesos,0.0,monto_reclamado_pesos debe ser > 0.00,RECHAZADO

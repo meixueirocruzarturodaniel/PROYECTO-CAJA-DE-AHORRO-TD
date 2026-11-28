@@ -1,0 +1,9 @@
+{
+  "fecha_corte": "2026-11-25",
+  "valor_udi": 8.932476,
+  "fecha_valor_udi": "2026-11-25",
+  "fuente_valor_udi": "Banco de México, Valor de la Unidad de Inversión publicado en el DOF el 10-11-2026 (periodo 11 al 25 de noviembre de 2026)",
+  "cobertura_maxima_udis": 25000,
+  "porcentaje_pago_preventivo": 50.0,
+  "plazo_legal_dias": 180
+}

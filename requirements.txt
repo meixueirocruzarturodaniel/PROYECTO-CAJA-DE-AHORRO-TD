@@ -1,0 +1,2 @@
+# ETL (etl/). El backend (backend/) solo usa la biblioteca estándar de Python.
+pandas>=2.0

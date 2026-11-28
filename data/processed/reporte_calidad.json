@@ -1,0 +1,114 @@
+{
+  "fecha_corte": "2026-11-25",
+  "por_entidad": {
+    "Caja_Ahorro": {
+      "filas_leidas": 5,
+      "filas_cargadas": 5,
+      "rechazadas": 0,
+      "corregidas": 0,
+      "advertencias": 1
+    },
+    "Producto_Ahorro": {
+      "filas_leidas": 7,
+      "filas_cargadas": 7,
+      "rechazadas": 0,
+      "corregidas": 0,
+      "advertencias": 0
+    },
+    "Cliente": {
+      "filas_leidas": 4301,
+      "filas_cargadas": 4295,
+      "rechazadas": 6,
+      "corregidas": 9,
+      "advertencias": 0
+    },
+    "Cuenta_Ahorro": {
+      "filas_leidas": 6486,
+      "filas_cargadas": 6469,
+      "rechazadas": 17,
+      "corregidas": 16,
+      "advertencias": 0
+    },
+    "Credito_Prestamo": {
+      "filas_leidas": 1726,
+      "filas_cargadas": 1719,
+      "rechazadas": 7,
+      "corregidas": 6,
+      "advertencias": 0
+    },
+    "Esquema_Proteccion_Pago": {
+      "filas_leidas": 119,
+      "filas_cargadas": 115,
+      "rechazadas": 4,
+      "corregidas": 3,
+      "advertencias": 0
+    }
+  },
+  "rechazos_por_regla": [
+    {
+      "entidad": "Cliente",
+      "regla": "Llave primaria duplicada (id_cliente)",
+      "filas": 1
+    },
+    {
+      "entidad": "Cliente",
+      "regla": "certificado_aportacion debe ser > 0.00",
+      "filas": 3
+    },
+    {
+      "entidad": "Cliente",
+      "regla": "estatus_socio fuera de catálogo (Activo, Inactivo, Suspendido, Baja)",
+      "filas": 2
+    },
+    {
+      "entidad": "Credito_Prestamo",
+      "regla": "Debe cumplirse 0 <= saldo_insoluto <= monto_prestamo",
+      "filas": 4
+    },
+    {
+      "entidad": "Credito_Prestamo",
+      "regla": "FK huérfana: cliente inexistente o rechazado",
+      "filas": 1
+    },
+    {
+      "entidad": "Credito_Prestamo",
+      "regla": "destino_credito fuera de catálogo (Personal / Consumo, Vivienda, Produccion, Comercializacion)",
+      "filas": 2
+    },
+    {
+      "entidad": "Cuenta_Ahorro",
+      "regla": "FK huérfana: cliente inexistente o rechazado",
+      "filas": 10
+    },
+    {
+      "entidad": "Cuenta_Ahorro",
+      "regla": "fecha_vencimiento debe ser > fecha_apertura",
+      "filas": 3
+    },
+    {
+      "entidad": "Cuenta_Ahorro",
+      "regla": "fecha_vencimiento obligatoria cuando disponibilidad_inmediata = False",
+      "filas": 2
+    },
+    {
+      "entidad": "Cuenta_Ahorro",
+      "regla": "saldo_actual debe ser >= 0.00",
+      "filas": 2
+    },
+    {
+      "entidad": "Esquema_Proteccion_Pago",
+      "regla": "FK huérfana: cliente inexistente o rechazado",
+      "filas": 1
+    },
+    {
+      "entidad": "Esquema_Proteccion_Pago",
+      "regla": "estatus_tramite fuera de catálogo (4 etapas oficiales)",
+      "filas": 2
+    },
+    {
+      "entidad": "Esquema_Proteccion_Pago",
+      "regla": "monto_reclamado_pesos debe ser > 0.00",
+      "filas": 1
+    }
+  ]
+}
