@@ -360,58 +360,149 @@ def series_mensuales(con, p, n=12):
     corte = date.fromisoformat(p["fecha_corte"])
     atras = _meses(corte, n)
     adelante = _meses(corte, n, hacia_adelante=True)
+    cajas_ids = [r["id_caja"] for r in filas(con, "SELECT id_caja FROM Caja_Ahorro ORDER BY id_caja")]
 
-    ap = {r["mes"]: r for r in filas(con, """
+    ap_total = {r["mes"]: r for r in filas(con, """
         SELECT substr(fecha_apertura, 1, 7) AS mes, COUNT(*) AS cuentas_abiertas,
                ROUND(SUM(saldo_actual), 2) AS saldo_cuentas_nuevas_mxn
         FROM Cuenta_Ahorro GROUP BY mes""")}
+
+    ap_caja = {}
+    for r in filas(con, """
+        SELECT substr(fecha_apertura, 1, 7) AS mes, id_caja, COUNT(*) AS cuentas_abiertas,
+               ROUND(SUM(saldo_actual), 2) AS saldo_cuentas_nuevas_mxn
+        FROM Cuenta_Ahorro GROUP BY mes, id_caja"""):
+        ap_caja.setdefault(r["mes"], {})[r["id_caja"]] = r
+
+    acum_caja_rows = {
+        (r["mes"], r["id_caja"]): r2(r["s"])
+        for r in filas(con, """
+            SELECT m.mes, c.id_caja, COALESCE(SUM(ca.saldo_actual), 0.0) AS s
+            FROM (SELECT DISTINCT substr(fecha_apertura, 1, 7) AS mes FROM Cuenta_Ahorro) m
+            CROSS JOIN Caja_Ahorro c
+            LEFT JOIN Cuenta_Ahorro ca
+              ON ca.id_caja = c.id_caja AND substr(ca.fecha_apertura, 1, 7) <= m.mes
+            GROUP BY m.mes, c.id_caja""")
+    }
+
     captacion = []
     for mes in atras:
         acumulado = uno(con, "SELECT ROUND(SUM(saldo_actual), 2) AS s FROM Cuenta_Ahorro "
                              "WHERE substr(fecha_apertura, 1, 7) <= ?", mes)["s"]
-        a = ap.get(mes, {})
-        captacion.append({"mes": mes, "etiqueta": _etiqueta(mes),
-                          "cuentas_abiertas": a.get("cuentas_abiertas", 0),
-                          "saldo_cuentas_nuevas_mxn": a.get("saldo_cuentas_nuevas_mxn", 0.0),
-                          "saldo_captado_acumulado_mxn": acumulado or 0.0})
+        a = ap_total.get(mes, {})
+        por_caja = {}
+        for cid in cajas_ids:
+            ac = ap_caja.get(mes, {}).get(cid, {})
+            prev_meses = [m for m in sorted({k[0] for k in acum_caja_rows}) if m <= mes]
+            ult_mes = prev_meses[-1] if prev_meses else None
+            acum_c = acum_caja_rows.get((ult_mes, cid), 0.0) if ult_mes else 0.0
+            por_caja[cid] = {
+                "cuentas_abiertas": ac.get("cuentas_abiertas", 0),
+                "saldo_cuentas_nuevas_mxn": r2(ac.get("saldo_cuentas_nuevas_mxn", 0.0)),
+                "saldo_captado_acumulado_mxn": r2(acum_c),
+            }
+        captacion.append({
+            "mes": mes,
+            "etiqueta": _etiqueta(mes),
+            "cuentas_abiertas": a.get("cuentas_abiertas", 0),
+            "saldo_cuentas_nuevas_mxn": r2(a.get("saldo_cuentas_nuevas_mxn", 0.0)),
+            "saldo_captado_acumulado_mxn": r2(acumulado or 0.0),
+            "por_caja": por_caja,
+        })
 
-    venc = {}
+    venc_total = {}
     for r in filas(con, """
         SELECT substr(fecha_vencimiento, 1, 7) AS mes, tipo_ahorro, COUNT(*) AS cuentas,
                ROUND(SUM(saldo_actual + intereses_devengados), 2) AS monto
         FROM vw_cuenta_detalle WHERE fecha_vencimiento IS NOT NULL GROUP BY mes, tipo_ahorro"""):
-        venc.setdefault(r["mes"], []).append(r)
+        venc_total.setdefault(r["mes"], []).append(r)
+
+    venc_caja = {}
+    for r in filas(con, """
+        SELECT substr(fecha_vencimiento, 1, 7) AS mes, id_caja, tipo_ahorro, COUNT(*) AS cuentas,
+               ROUND(SUM(saldo_actual + intereses_devengados), 2) AS monto
+        FROM vw_cuenta_detalle WHERE fecha_vencimiento IS NOT NULL GROUP BY mes, id_caja, tipo_ahorro"""):
+        venc_caja.setdefault(r["mes"], {}).setdefault(r["id_caja"], []).append(r)
+
     vencimientos = []
     for mes in adelante:
-        rs = venc.get(mes, [])
+        rs = venc_total.get(mes, [])
+        por_caja = {}
+        for cid in cajas_ids:
+            rcs = venc_caja.get(mes, {}).get(cid, [])
+            por_caja[cid] = {
+                "cuentas_por_vencer": sum(x["cuentas"] for x in rcs),
+                "monto_por_vencer_mxn": r2(sum(x["monto"] for x in rcs)),
+                "plazo_fijo_mxn": r2(sum(x["monto"] for x in rcs if x["tipo_ahorro"] == "Ahorro a plazo fijo")),
+                "navideno_escolar_mxn": r2(sum(x["monto"] for x in rcs if x["tipo_ahorro"] == "Ahorro navideño o escolar")),
+                "es_pico_liquidez": False,
+            }
         vencimientos.append({
-            "mes": mes, "etiqueta": _etiqueta(mes),
+            "mes": mes,
+            "etiqueta": _etiqueta(mes),
             "cuentas_por_vencer": sum(r["cuentas"] for r in rs),
             "monto_por_vencer_mxn": r2(sum(r["monto"] for r in rs)),
             "plazo_fijo_mxn": r2(sum(r["monto"] for r in rs if r["tipo_ahorro"] == "Ahorro a plazo fijo")),
             "navideno_escolar_mxn": r2(sum(r["monto"] for r in rs if r["tipo_ahorro"] == "Ahorro navideño o escolar")),
+            "es_pico_liquidez": False,
+            "por_caja": por_caja,
         })
-    pico = max(vencimientos, key=lambda v: v["monto_por_vencer_mxn"])
-    for v in vencimientos:
-        v["es_pico_liquidez"] = v is pico
 
-    col = {}
+    pico_global = max(vencimientos, key=lambda v: v["monto_por_vencer_mxn"])
+    pico_global["es_pico_liquidez"] = True
+    for cid in cajas_ids:
+        pico_c = max(vencimientos, key=lambda v: v["por_caja"][cid]["monto_por_vencer_mxn"])
+        if pico_c["por_caja"][cid]["monto_por_vencer_mxn"] > 0:
+            pico_c["por_caja"][cid]["es_pico_liquidez"] = True
+
+    destinos = ("Personal / Consumo", "Vivienda", "Produccion", "Comercializacion")
+    col_total = {}
     for r in filas(con, """
         SELECT substr(fecha_otorgamiento, 1, 7) AS mes, destino_credito,
                COUNT(*) AS creditos, ROUND(SUM(monto_prestamo), 2) AS monto
         FROM Credito_Prestamo GROUP BY mes, destino_credito"""):
-        col.setdefault(r["mes"], {})[r["destino_credito"]] = r
+        col_total.setdefault(r["mes"], {})[r["destino_credito"]] = r
+
+    col_caja = {}
+    for r in filas(con, """
+        WITH cliente_caja AS (
+            SELECT id_cliente, MIN(id_caja) AS id_caja
+            FROM Cuenta_Ahorro
+            GROUP BY id_cliente
+        )
+        SELECT substr(cp.fecha_otorgamiento, 1, 7) AS mes,
+               cc.id_caja,
+               cp.destino_credito,
+               COUNT(*) AS creditos,
+               ROUND(SUM(cp.monto_prestamo), 2) AS monto
+        FROM Credito_Prestamo cp
+        JOIN cliente_caja cc ON cc.id_cliente = cp.id_cliente
+        GROUP BY mes, cc.id_caja, cp.destino_credito"""):
+        col_caja.setdefault(r["mes"], {}).setdefault(r["id_caja"], {})[r["destino_credito"]] = r
+
     colocacion = []
     for mes in atras:
         fila = {"mes": mes, "etiqueta": _etiqueta(mes)}
-        for dest in ("Personal / Consumo", "Vivienda", "Produccion", "Comercializacion"):
-            fila[dest] = col.get(mes, {}).get(dest, {}).get("monto", 0.0)
-        fila["total_mxn"] = r2(sum(fila[d] for d in ("Personal / Consumo", "Vivienda", "Produccion", "Comercializacion")))
+        for dest in destinos:
+            fila[dest] = r2(col_total.get(mes, {}).get(dest, {}).get("monto", 0.0))
+        fila["total_mxn"] = r2(sum(fila[d] for d in destinos))
+
+        por_caja = {}
+        for cid in cajas_ids:
+            d_map = col_caja.get(mes, {}).get(cid, {})
+            sub_f = {dest: r2(d_map.get(dest, {}).get("monto", 0.0)) for dest in destinos}
+            sub_f["total_mxn"] = r2(sum(sub_f.values()))
+            por_caja[cid] = sub_f
+        fila["por_caja"] = por_caja
         colocacion.append(fila)
 
-    return {"captacion": captacion, "vencimientos": vencimientos, "colocacion_por_destino": colocacion,
-            "nota": "saldo_captado_acumulado_mxn usa el saldo vigente de las cuentas abiertas hasta cada mes "
-                    "(no hay histórico de saldos diarios en el modelo)."}
+    return {
+        "captacion": captacion,
+        "vencimientos": vencimientos,
+        "colocacion_por_destino": colocacion,
+        "nota": "saldo_captado_acumulado_mxn usa el saldo vigente de las cuentas abiertas hasta cada mes "
+                "(no hay histórico de saldos diarios en el modelo).",
+    }
 
 
 # ---------------------------------------------------------------------------

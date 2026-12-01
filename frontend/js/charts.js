@@ -1,6 +1,3 @@
-/**
- * charts.js — Renderizado dinámico de gráficas SVG y tooltips para el Nivel 2
- */
 window.DashboardCharts = {
     renderizarGraficoNivel2: function (state) {
         const svg = document.getElementById("svgTendencias");
@@ -17,6 +14,9 @@ window.DashboardCharts = {
         const padB = 45;
         const chartW = w - padL - padR;
         const chartH = h - padT - padB;
+
+        const idCaja = state.cajaSeleccionada;
+        const esTodas = !idCaja || idCaja === "TODAS";
 
         svg.innerHTML = "";
 
@@ -36,17 +36,24 @@ window.DashboardCharts = {
                 <span><i class="legend-dot" style="background:#b45309;"></i>Pico de Liquidez Requerida</span>
             `;
 
-            const capt = state.data.series_mensuales.captacion;
-            const venc = state.data.series_mensuales.vencimientos;
-            const n = capt.length;
+            const capt = state.data.series_mensuales.captacion.map(c => {
+                const sub = !esTodas && c.por_caja && c.por_caja[idCaja];
+                return sub ? Object.assign({}, c, sub) : c;
+            });
 
-            // Escala Y
-            const maxSaldo = Math.max(...capt.map(c => c.saldo_captado_acumulado_mxn)) * 1.1; // ~100M
+            const venc = state.data.series_mensuales.vencimientos.map(v => {
+                const sub = !esTodas && v.por_caja && v.por_caja[idCaja];
+                return sub ? Object.assign({}, v, sub) : v;
+            });
+
+            const n = capt.length;
+            const rawMaxSaldo = Math.max(...capt.map(c => c.saldo_captado_acumulado_mxn || 0), 1);
+            const maxSaldo = rawMaxSaldo * 1.1;
             const escalaY = (v) => padT + chartH - (v / maxSaldo) * chartH;
             const escalaX = (i) => padL + (i / (n - 1)) * chartW;
 
-            // Líneas horizontales de referencia
-            [0, 25000000, 50000000, 75000000, 100000000].forEach(val => {
+            const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => maxSaldo * f);
+            ticks.forEach(val => {
                 const y = escalaY(val);
                 svg.innerHTML += `
                     <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${val === 0 ? '#cbd5e1' : '#f1f5f9'}" stroke-width="1" />
@@ -54,11 +61,10 @@ window.DashboardCharts = {
                 `;
             });
 
-            // Barras de vencimientos
             const barWidth = 26;
             venc.forEach((v, i) => {
                 const x = escalaX(i) - barWidth / 2;
-                const barH = (v.monto_por_vencer_mxn / maxSaldo) * chartH;
+                const barH = ((v.monto_por_vencer_mxn || 0) / maxSaldo) * chartH;
                 const y = padT + chartH - barH;
                 const color = v.es_pico_liquidez ? "#b45309" : "#94a3b8";
 
@@ -71,7 +77,6 @@ window.DashboardCharts = {
                 rect.setAttribute("rx", "3");
                 rect.style.cursor = "pointer";
 
-                // Tooltip en barra
                 rect.addEventListener("mouseenter", (e) => {
                     tooltip.style.display = "block";
                     tooltip.innerHTML = `
@@ -80,7 +85,7 @@ window.DashboardCharts = {
                         Cuentas por Vencer: ${v.cuentas_por_vencer}<br/>
                         Plazo Fijo: ${fmt.formatearMoneda(v.plazo_fijo_mxn)}<br/>
                         Navideño/Escolar: ${fmt.formatearMoneda(v.navideno_escolar_mxn)}
-                        ${v.es_pico_liquidez ? '<br/><span style="color:#fde68a;">⚠️ PICO MÁXIMO DE LIQUIDEZ</span>' : ''}
+                        ${v.es_pico_liquidez ? '<br/><span style="color:#fde68a;">PICO MÁXIMO DE LIQUIDEZ</span>' : ''}
                     `;
                     posicionarTooltip(e);
                 });
@@ -88,8 +93,7 @@ window.DashboardCharts = {
                 rect.addEventListener("mouseleave", () => tooltip.style.display = "none");
                 svg.appendChild(rect);
 
-                // Si es pico de liquidez, poner etiqueta destacada
-                if (v.es_pico_liquidez) {
+                if (v.es_pico_liquidez && v.monto_por_vencer_mxn > 0) {
                     svg.innerHTML += `
                         <text x="${x + barWidth / 2}" y="${y - 8}" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">
                             Pico: ${fmt.formatearMonedaMillones(v.monto_por_vencer_mxn)}
@@ -98,14 +102,12 @@ window.DashboardCharts = {
                 }
             });
 
-            // Polilínea de Saldo Captado Acumulado
-            const puntos = capt.map((c, i) => `${escalaX(i)},${escalaY(c.saldo_captado_acumulado_mxn)}`).join(" ");
+            const puntos = capt.map((c, i) => `${escalaX(i)},${escalaY(c.saldo_captado_acumulado_mxn || 0)}`).join(" ");
             svg.innerHTML += `<polyline fill="none" stroke="#334155" stroke-width="2.5" points="${puntos}" />`;
 
-            // Puntos interactivos sobre la línea
             capt.forEach((c, i) => {
                 const cx = escalaX(i);
-                const cy = escalaY(c.saldo_captado_acumulado_mxn);
+                const cy = escalaY(c.saldo_captado_acumulado_mxn || 0);
 
                 const circ = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                 circ.setAttribute("cx", cx);
@@ -130,7 +132,6 @@ window.DashboardCharts = {
                 circ.addEventListener("mouseleave", () => tooltip.style.display = "none");
                 svg.appendChild(circ);
 
-                // Etiquetas eje X
                 svg.innerHTML += `
                     <text x="${cx}" y="${padT + chartH + 18}" font-size="9.5" fill="#475569" text-anchor="middle">
                         ${c.etiqueta}
@@ -140,9 +141,7 @@ window.DashboardCharts = {
                     </text>
                 `;
             });
-
         } else {
-            // Colocación por destino
             subtitulo.textContent = "Colocación mensual de financiamientos ($ MXN) por destino: Personal, Vivienda, Producción y Comercialización.";
             leyenda.innerHTML = `
                 <span><i class="legend-dot" style="background:#0284c7;"></i>Vivienda</span>
@@ -151,13 +150,19 @@ window.DashboardCharts = {
                 <span><i class="legend-dot" style="background:#ef4444;"></i>Personal / Consumo</span>
             `;
 
-            const col = state.data.series_mensuales.colocacion_por_destino;
+            const col = state.data.series_mensuales.colocacion_por_destino.map(m => {
+                const sub = !esTodas && m.por_caja && m.por_caja[idCaja];
+                return sub ? Object.assign({}, m, sub) : m;
+            });
+
             const n = col.length;
-            const maxCol = Math.max(...col.map(c => c.total_mxn)) * 1.15; // ~25M
+            const rawMaxCol = Math.max(...col.map(c => c.total_mxn || 0), 1);
+            const maxCol = rawMaxCol * 1.15;
             const escalaY = (v) => padT + chartH - (v / maxCol) * chartH;
             const escalaX = (i) => padL + (i / (n - 1)) * chartW;
 
-            [0, 5000000, 10000000, 15000000, 20000000, 25000000].forEach(val => {
+            const ticksCol = [0, 0.2, 0.4, 0.6, 0.8, 1].map(f => maxCol * f);
+            ticksCol.forEach(val => {
                 const y = escalaY(val);
                 svg.innerHTML += `
                     <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${val === 0 ? '#cbd5e1' : '#f1f5f9'}" stroke-width="1" />
@@ -201,7 +206,6 @@ window.DashboardCharts = {
                 });
             });
 
-            // Eje X
             col.forEach((c, i) => {
                 const cx = escalaX(i);
                 svg.innerHTML += `

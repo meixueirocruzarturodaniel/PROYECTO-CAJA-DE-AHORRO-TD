@@ -37,8 +37,8 @@
       "advertencias": 0
     },
     "Esquema_Proteccion_Pago": {
-      "filas_leidas": 119,
-      "filas_cargadas": 115,
+      "filas_leidas": 294,
+      "filas_cargadas": 290,
       "rechazadas": 4,
       "corregidas": 3,
       "advertencias": 0

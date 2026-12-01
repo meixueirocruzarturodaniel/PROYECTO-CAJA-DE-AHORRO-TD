@@ -1,7 +1,3 @@
-/**
- * table.js — Tabla interactiva de Esquema_Proteccion_Pago (Nivel 4)
- * Incluye filtrado multifactorial, ordenamiento por columnas y paginación.
- */
 window.DashboardTable = {
     renderizarTablaProteccion: function (state) {
         const cuerpo = document.getElementById("cuerpoTablaProteccion");
@@ -10,33 +6,31 @@ window.DashboardTable = {
         const fmt = window.DashboardUtils;
         cuerpo.innerHTML = "";
 
-        let tramites = state.data.esquema_proteccion_pago;
+        let tramites = Array.isArray(state.data?.esquema_proteccion_pago)
+            ? [...state.data.esquema_proteccion_pago]
+            : [];
 
-        // Filtro 1: Caja seleccionada
-        if (state.cajaSeleccionada !== "TODAS") {
+        if (state.cajaSeleccionada && state.cajaSeleccionada !== "TODAS") {
             tramites = tramites.filter(t => t.id_caja === state.cajaSeleccionada);
         }
 
-        // Filtro 2: Estatus del trámite
-        if (state.filtroEstatus !== "TODOS") {
-            tramites = tramites.filter(t => t.estatus_tramite === state.filtroEstatus);
+        if (state.filtroEstatus && state.filtroEstatus !== "TODOS") {
+            tramites = tramites.filter(t => (t.estatus_tramite || "").trim() === state.filtroEstatus);
         }
 
-        // Filtro 3: Semáforo de SLA / Plazo
-        if (state.filtroSLA !== "TODOS") {
-            tramites = tramites.filter(t => t.semaforo_plazo === state.filtroSLA);
+        if (state.filtroSLA && state.filtroSLA !== "TODOS") {
+            tramites = tramites.filter(t => (t.semaforo_plazo || "").trim() === state.filtroSLA);
         }
 
-        // Filtro 4: Búsqueda por texto (Folio, Socio o Caja)
         if (state.busquedaTexto) {
+            const q = state.busquedaTexto.toLowerCase().trim();
             tramites = tramites.filter(t =>
-                t.id_tramite_pago.toLowerCase().includes(state.busquedaTexto) ||
-                t.socio.toLowerCase().includes(state.busquedaTexto) ||
-                t.caja.toLowerCase().includes(state.busquedaTexto)
+                (t.id_tramite_pago || "").toLowerCase().includes(q) ||
+                (t.socio || "").toLowerCase().includes(q) ||
+                (t.caja || "").toLowerCase().includes(q)
             );
         }
 
-        // Si no hay resultados (Empty State)
         if (tramites.length === 0) {
             cuerpo.innerHTML = `
                 <tr>
@@ -52,7 +46,6 @@ window.DashboardTable = {
             return;
         }
 
-        // ORDENAMIENTO
         tramites.sort((a, b) => {
             let va = a[state.columnaOrden];
             let vb = b[state.columnaOrden];
@@ -64,7 +57,6 @@ window.DashboardTable = {
             return 0;
         });
 
-        // PAGINACIÓN
         const totalRegistros = tramites.length;
         const totalPaginas = Math.ceil(totalRegistros / state.filasPorPagina);
         if (state.paginaActual > totalPaginas) state.paginaActual = 1;
@@ -74,17 +66,15 @@ window.DashboardTable = {
         const paginaFilas = tramites.slice(inicio, fin);
 
         paginaFilas.forEach(r => {
-            // Badge de estatus
             let badgeEstatusClass = "badge-neutral";
             if (r.estatus_tramite === "Liquidacion Total Finiquitada") badgeEstatusClass = "badge-ok";
             else if (r.estatus_tramite === "Pago Preventivo Efectuado") badgeEstatusClass = "badge-info";
             else if (r.estatus_tramite === "En Evaluacion de Comite") badgeEstatusClass = "badge-warn";
 
-            // Badge de SLA / Plazo
             let badgeSLAClass = "badge-neutral";
             if (r.semaforo_plazo === "Cerrado en plazo") badgeSLAClass = "badge-ok";
-            else if (r.semaforo_plazo === "Vencido") badgeSLAClass = "badge-danger";
-            else if (r.semaforo_plazo === "Por vencer") badgeSLAClass = "badge-warn";
+            else if (r.semaforo_plazo === "Vencido" || r.semaforo_plazo === "Cerrado fuera de plazo") badgeSLAClass = "badge-danger";
+            else if (r.semaforo_plazo === "Amarillo" || r.semaforo_plazo === "Por vencer") badgeSLAClass = "badge-warn";
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
@@ -107,7 +97,6 @@ window.DashboardTable = {
             cuerpo.appendChild(tr);
         });
 
-        // CONTROLES DE PAGINACIÓN
         infoPaginacion.textContent = `Mostrando ${inicio + 1} a ${fin} de ${totalRegistros} trámites`;
         botonesPag.innerHTML = `
             <button class="page-btn" id="btnPagPrev" ${state.paginaActual === 1 ? 'disabled' : ''}>« Anterior</button>
